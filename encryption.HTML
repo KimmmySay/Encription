@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Educational Demo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .warning-banner {
+            background: linear-gradient(90deg, #ff6b35, #f7931e);
+            color: #1a1a2e;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .warning-banner strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .key-info {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .key-info h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .key-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .key-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .key-input-group label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .key-input-group input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 8px 10px;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .key-input-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .key-input-group input:read-only {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+        }
+
+        .key-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #a55eea, #8854d0);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .btn-generate:hover {
+            box-shadow: 0 4px 15px rgba(165, 94, 234, 0.4);
+        }
+
+        .btn-reset-key {
+            background: rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .btn-reset-key:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .key-status {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .key-status.success {
+            display: block;
+            background: rgba(46, 213, 115, 0.2);
+            border: 1px solid rgba(46, 213, 115, 0.4);
+            color: #7bed9f;
+        }
+
+        .key-status.error {
+            display: block;
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid rgba(255, 71, 87, 0.4);
+            color: #ff6b81;
+        }
+
+        .error-banner {
+            background: #ff4757;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .error-banner.visible {
+            display: block;
+        }
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel.encrypt h2 {
+            color: #00d4ff;
+        }
+
+        .panel.decrypt h2 {
+            color: #7bed9f;
+        }
+
+        .icon {
+            font-size: 1.4rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #1a1a2e;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #7bed9f, #2ed573);
+            color: #1a1a2e;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 4px 15px rgba(123, 237, 159, 0.4);
+        }
+
+        .output-section {
+            margin-top: 10px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .output-header label {
+            margin-bottom: 0;
+        }
+
+        .btn-copy {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-copy:hover {
+            color: #fff;
+        }
+
+        .btn-copy.copied {
+            background: #2ed573;
+            color: #1a1a2e;
+            border-color: #2ed573;
+        }
+
+        .clear-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-clear {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.4);
+            padding: 12px 30px;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 71, 87, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 RSA Encryption Demo</h1>
+        </header>
+
+        <div class="warning-banner">
+            <strong>⚠️ Educational Demo Only</strong>
+            Small primes make RSA trivially breakable. Real RSA uses 2048+ bit primes and secure padding (OAEP). Never use this for actual security!
+        </div>
+
+        <div class="key-info">
+            <h3>🔑 Key Parameters <span style="font-weight: normal; color: #888;">(customizable)</span></h3>
+            <div class="key-config">
+                <div class="key-input-group">
+                    <label for="inputP">p (prime)</label>
+                    <input type="text" id="inputP" value="67" placeholder="Prime p">
+                </div>
+                <div class="key-input-group">
+                    <label for="inputQ">q (prime)</label>
+                    <input type="text" id="inputQ" value="71" placeholder="Prime q">
+                </div>
+                <div class="key-input-group">
+                    <label for="inputE">e (public exp)</label>
+                    <input type="text" id="inputE" value="17" placeholder="e.g. 17, 65537">
+                </div>
+                <div class="key-input-group">
+                    <label for="displayN">n = p × q</label>
+                    <input type="text" id="displayN" value="4757" readonly>
+                </div>
+                <div class="key-input-group">
+                    <label for="displayPhi">φ(n) = (p-1)(q-1)</label>
+                    <input type="text" id="displayPhi" value="4620" readonly>
+                </div>
+                <div class="key-input-group">
+                    <label for="displayD">d (private exp)</label>
+                    <input type="text" id="displayD" value="3533" readonly>
+                </div>
+            </div>
+            <div class="key-actions">
+                <button class="btn-generate" onclick="generateKey()">🔄 Generate Key</button>
+                <button class="btn-reset-key" onclick="resetToDefault()">Reset to Default</button>
+            </div>
+            <div class="hint">💡 Enter two different primes for p and q, and a public exponent e coprime with φ(n). Then click "Generate Key".</div>
+            <div id="keyStatus" class="key-status"></div>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="panels">
+            <div class="panel encrypt">
+                <h2><span class="icon">📝</span> Encrypt</h2>
+                
+                <label for="plaintextInput">Plaintext Message (ASCII only)</label>
+                <textarea id="plaintextInput" placeholder="Enter your message here..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="encrypt()">Encrypt →</button>
+                </div>
+                
+                <div class="output-section">
+                    <div class="output-header">
+                        <label for="ciphertextOutput">Encrypted Output</label>
+                        <button class="btn-copy" onclick="copyToClipboard('ciphertextOutput', this)">Copy</button>
+                    </div>
+                    <textarea id="ciphertextOutput" readonly placeholder="Ciphertext will appear here..."></textarea>
+                </div>
+            </div>
+
+            <div class="panel decrypt">
+                <h2><span class="icon">🔓</span> Decrypt</h2>
+                
+                <label for="ciphertextInput">Ciphertext (comma/space separated integers)</label>
+                <textarea id="ciphertextInput" placeholder="Paste ciphertext integers here..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-success" onclick="decrypt()">← Decrypt</button>
+                </div>
+                
+                <div class="output-section">
+                    <div class="output-header">
+                        <label for="plaintextOutput">Decrypted Output</label>
+                        <button class="btn-copy" onclick="copyToClipboard('plaintextOutput', this)">Copy</button>
+                    </div>
+                    <textarea id="plaintextOutput" readonly placeholder="Plaintext will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="clear-section">
+            <button class="btn-clear" onclick="clearAll()">🗑️ Clear All Fields</button>
+        </div>
+
+        <footer>
+            <p>RSA: c = m<sup>e</sup> mod n (encrypt) | m = c<sup>d</sup> mod n (decrypt)</p>
+        </footer>
+    </div>
+
+    <script>
+        // Current RSA Key Parameters (initialized to defaults)
+        let rsaKey = {
+            p: 67n,
+            q: 71n,
+            n: 4757n,
+            phi: 4620n,
+            e: 17n,
+            d: 3533n
+        };
+
+        /**
+         * Fast modular exponentiation using square-and-multiply algorithm
+         * Computes (base^exp) mod mod using BigInt
+         */
+        function powMod(base, exp, mod) {
+            if (mod === 1n) return 0n;
+            let result = 1n;
+            base = ((base % mod) + mod) % mod; // Handle negative base
+            while (exp > 0n) {
+                if (exp % 2n === 1n) {
+                    result = (result * base) % mod;
+                }
+                exp = exp / 2n;
+                base = (base * base) % mod;
+            }
+            return result;
+        }
+
+        /**
+         * Greatest Common Divisor using Euclidean algorithm
+         */
+        function gcd(a, b) {
+            a = a < 0n ? -a : a;
+            b = b < 0n ? -b : b;
+            while (b !== 0n) {
+                const temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        /**
+         * Extended Euclidean Algorithm
+         * Returns [gcd, x, y] such that a*x + b*y = gcd
+         */
+        function extendedGcd(a, b) {
+            if (b === 0n) {
+                return [a, 1n, 0n];
+            }
+            const [g, x1, y1] = extendedGcd(b, a % b);
+            const x = y1;
+            const y = x1 - (a / b) * y1;
+            return [g, x, y];
+        }
+
+        /**
+         * Compute modular inverse of a mod m
+         * Returns null if inverse doesn't exist
+         */
+        function modInverse(a, m) {
+            const [g, x] = extendedGcd(a, m);
+            if (g !== 1n) {
+                return null; // Inverse doesn't exist
+            }
+            return ((x % m) + m) % m;
+        }
+
+        /**
+         * Check if a number is prime using trial division
+         * Works well for small numbers in this educational context
+         */
+        function isPrime(n) {
+            if (n < 2n) return false;
+            if (n === 2n) return true;
+            if (n % 2n === 0n) return false;
+            if (n === 3n) return true;
+            if (n % 3n === 0n) return false;
+            
+            let i = 5n;
+            while (i * i <= n) {
+                if (n % i === 0n || n % (i + 2n) === 0n) {
+                    return false;
+                }
+                i += 6n;
+            }
+            return true;
+        }
+
+        /**
+         * Generate RSA key from user inputs
+         */
+        function generateKey() {
+            const keyStatus = document.getElementById('keyStatus');
+            
+            try {
+                // Parse inputs
+                const pStr = document.getElementById('inputP').value.trim();
+                const qStr = document.getElementById('inputQ').value.trim();
+                const eStr = document.getElementById('inputE').value.trim();
+
+                if (!pStr || !qStr || !eStr) {
+                    showKeyError('Please fill in all fields: p, q, and e.');
+                    return;
+                }
+
+                if (!/^\d+$/.test(pStr) || !/^\d+$/.test(qStr) || !/^\d+$/.test(eStr)) {
+                    showKeyError('All values must be positive integers.');
+                    return;
+                }
+
+                const p = BigInt(pStr);
+                const q = BigInt(qStr);
+                const e = BigInt(eStr);
+
+                // Validate p is prime
+                if (!isPrime(p)) {
+                    showKeyError(`p = ${p} is not a prime number.`);
+                    return;
+                }
+
+                // Validate q is prime
+                if (!isPrime(q)) {
+                    showKeyError(`q = ${q} is not a prime number.`);
+                    return;
+                }
+
+                // Validate p != q
+                if (p === q) {
+                    showKeyError('p and q must be different primes.');
+                    return;
+                }
+
+                // Calculate n and phi
+                const n = p * q;
+                const phi = (p - 1n) * (q - 1n);
+
+                // Validate n > 127 (to encrypt ASCII)
+                if (n <= 127n) {
+                    showKeyError(`n = ${n} is too small. n must be > 127 to encrypt ASCII characters. Use larger primes.`);
+                    return;
+                }
+
+                // Validate e
+                if (e < 2n || e >= phi) {
+                    showKeyError(`e must be in range [2, φ(n)-1]. φ(n) = ${phi}.`);
+                    return;
+                }
+
+                if (gcd(e, phi) !== 1n) {
+                    showKeyError(`e = ${e} is not coprime with φ(n) = ${phi}. GCD = ${gcd(e, phi)}.`);
+                    return;
+                }
+
+                // Calculate d
+                const d = modInverse(e, phi);
+                if (d === null) {
+                    showKeyError('Could not compute modular inverse for d.');
+                    return;
+                }
+
+                // Update key
+                rsaKey = { p, q, n, phi, e, d };
+
+                // Update display
+                document.getElementById('displayN').value = n.toString();
+                document.getElementById('displayPhi').value = phi.toString();
+                document.getElementById('displayD').value = d.toString();
+
+                showKeySuccess(`Key generated successfully! n = ${n}, d = ${d}`);
+
+            } catch (err) {
+                showKeyError('Invalid input: ' + err.message);
+            }
+        }
+
+        /**
+         * Reset key parameters to default values
+         */
+        function resetToDefault() {
+            rsaKey = {
+                p: 67n,
+                q: 71n,
+                n: 4757n,
+                phi: 4620n,
+                e: 17n,
+                d: 3533n
+            };
+
+            document.getElementById('inputP').value = '67';
+            document.getElementById('inputQ').value = '71';
+            document.getElementById('inputE').value = '17';
+            document.getElementById('displayN').value = '4757';
+            document.getElementById('displayPhi').value = '4620';
+            document.getElementById('displayD').value = '3533';
+
+            showKeySuccess('Reset to default key (p=67, q=71, e=17).');
+        }
+
+        function showKeyError(message) {
+            const keyStatus = document.getElementById('keyStatus');
+            keyStatus.textContent = '❌ ' + message;
+            keyStatus.className = 'key-status error';
+        }
+
+        function showKeySuccess(message) {
+            const keyStatus = document.getElementById('keyStatus');
+            keyStatus.textContent = '✅ ' + message;
+            keyStatus.className = 'key-status success';
+        }
+
+        /**
+         * Convert a string to an array of ASCII byte values
+         * Returns error if any character is outside 0-127 range
+         */
+        function stringToAsciiBytes(str) {
+            const bytes = [];
+            for (let i = 0; i < str.length; i++) {
+                const code = str.charCodeAt(i);
+                if (code < 0 || code > 127) {
+                    return { error: `Character "${str[i]}" at position ${i + 1} has code ${code}, which is outside ASCII range (0-127).` };
+                }
+                bytes.push(code);
+            }
+            return { bytes };
+        }
+
+        /**
+         * Convert an array of ASCII byte values back to a string
+         */
+        function asciiBytesToString(bytes) {
+            return bytes.map(b => String.fromCharCode(b)).join('');
+        }
+
+        /**
+         * Parse ciphertext input (comma, space, newline separated integers)
+         * Returns array of BigInt values or error
+         */
+        function parseCiphertext(input) {
+            const trimmed = input.trim();
+            if (trimmed === '') {
+                return { error: 'Ciphertext input is empty.' };
+            }
+            
+            // Split by commas, spaces, tabs, or newlines
+            const tokens = trimmed.split(/[\s,]+/).filter(t => t.length > 0);
+            const values = [];
+            
+            for (let i = 0; i < tokens.length; i++) {
+                const token = tokens[i];
+                
+                // Check if token is a valid non-negative integer
+                if (!/^\d+$/.test(token)) {
+                    return { error: `Token "${token}" at position ${i + 1} is not a valid non-negative integer.` };
+                }
+                
+                const value = BigInt(token);
+                
+                // Check if value is in valid range [0, n-1]
+                if (value < 0n || value >= rsaKey.n) {
+                    return { error: `Value ${token} at position ${i + 1} is outside valid range [0, ${rsaKey.n - 1n}].` };
+                }
+                
+                values.push(value);
+            }
+            
+            return { values };
+        }
+
+        /**
+         * Show error message in the error banner
+         */
+        function showError(message) {
+            const banner = document.getElementById('errorBanner');
+            banner.textContent = '❌ ' + message;
+            banner.classList.add('visible');
+        }
+
+        /**
+         * Hide the error banner
+         */
+        function hideError() {
+            const banner = document.getElementById('errorBanner');
+            banner.classList.remove('visible');
+        }
+
+        /**
+         * Encrypt plaintext to ciphertext
+         */
+        function encrypt() {
+            hideError();
+            
+            const plaintext = document.getElementById('plaintextInput').value;
+            
+            if (plaintext === '') {
+                showError('Please enter a message to encrypt.');
+                return;
+            }
+            
+            // Convert to ASCII bytes
+            const result = stringToAsciiBytes(plaintext);
+            if (result.error) {
+                showError(result.error);
+                document.getElementById('ciphertextOutput').value = '';
+                return;
+            }
+            
+            // Encrypt each byte: c = m^e mod n
+            const cipherValues = result.bytes.map(m => powMod(BigInt(m), rsaKey.e, rsaKey.n));
+            
+            // Format as comma-separated string
+            const ciphertext = cipherValues.join(',');
+            document.getElementById('ciphertextOutput').value = ciphertext;
+        }
+
+        /**
+         * Decrypt ciphertext to plaintext
+         */
+        function decrypt() {
+            hideError();
+            
+            const ciphertextInput = document.getElementById('ciphertextInput').value;
+            
+            // Parse ciphertext
+            const parseResult = parseCiphertext(ciphertextInput);
+            if (parseResult.error) {
+                showError(parseResult.error);
+                document.getElementById('plaintextOutput').value = '';
+                return;
+            }
+            
+            // Decrypt each value: m = c^d mod n
+            const decryptedBytes = [];
+            for (let i = 0; i < parseResult.values.length; i++) {
+                const c = parseResult.values[i];
+                const m = powMod(c, rsaKey.d, rsaKey.n);
+                
+                // Check if decrypted value is valid ASCII
+                if (m < 0n || m > 127n) {
+                    showError(`Decrypted value ${m} at position ${i + 1} is outside ASCII range (0-127). The ciphertext may be corrupted or not encrypted with this key.`);
+                    document.getElementById('plaintextOutput').value = '';
+                    return;
+                }
+                
+                decryptedBytes.push(Number(m));
+            }
+            
+            // Convert bytes back to string
+            const plaintext = asciiBytesToString(decryptedBytes);
+            document.getElementById('plaintextOutput').value = plaintext;
+        }
+
+        /**
+         * Copy textarea content to clipboard
+         */
+        function copyToClipboard(elementId, button) {
+            const textarea = document.getElementById(elementId);
+            const text = textarea.value;
+            
+            if (text === '') {
+                return;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 1500);
+            }).catch(err => {
+                showError('Failed to copy to clipboard.');
+            });
+        }
+
+        /**
+         * Clear all input and output fields
+         */
+        function clearAll() {
+            hideError();
+            document.getElementById('plaintextInput').value = '';
+            document.getElementById('ciphertextOutput').value = '';
+            document.getElementById('ciphertextInput').value = '';
+            document.getElementById('plaintextOutput').value = '';
+        }
+    </script>
+</body>
+</html>

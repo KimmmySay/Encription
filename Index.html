@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Educational Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 RSA Encryption Demo</h1>
+        </header>
+
+        <div class="warning-banner">
+            <strong>⚠️ Educational Demo Only</strong>
+            Small primes make RSA trivially breakable. Real RSA uses 2048+ bit primes and secure padding (OAEP). Never use this for actual security!
+        </div>
+
+        <div class="key-info">
+            <h3>🔑 Key Parameters <span style="font-weight: normal; color: #888;">(customizable)</span></h3>
+            <div class="key-config">
+                <div class="key-input-group">
+                    <label for="inputP">p (prime)</label>
+                    <input type="text" id="inputP" value="67" placeholder="Prime p">
+                </div>
+                <div class="key-input-group">
+                    <label for="inputQ">q (prime)</label>
+                    <input type="text" id="inputQ" value="71" placeholder="Prime q">
+                </div>
+                <div class="key-input-group">
+                    <label for="inputE">e (public exp)</label>
+                    <input type="text" id="inputE" value="17" placeholder="e.g. 17, 65537">
+                </div>
+                <div class="key-input-group">
+                    <label for="displayN">n = p × q</label>
+                    <input type="text" id="displayN" value="4757" readonly>
+                </div>
+                <div class="key-input-group">
+                    <label for="displayPhi">φ(n) = (p-1)(q-1)</label>
+                    <input type="text" id="displayPhi" value="4620" readonly>
+                </div>
+                <div class="key-input-group">
+                    <label for="displayD">d (private exp)</label>
+                    <input type="text" id="displayD" value="3533" readonly>
+                </div>
+            </div>
+            <div class="key-actions">
+                <button class="btn-generate" onclick="generateKey()">🔄 Generate Key</button>
+                <button class="btn-reset-key" onclick="resetToDefault()">Reset to Default</button>
+            </div>
+            <div class="hint">💡 Enter two different primes for p and q, and a public exponent e coprime with φ(n). Then click "Generate Key".</div>
+            <div id="keyStatus" class="key-status"></div>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="panels">
+            <div class="panel encrypt">
+                <h2><span class="icon">📝</span> Encrypt</h2>
+                
+                <label for="plaintextInput">Plaintext Message (ASCII only)</label>
+                <textarea id="plaintextInput" placeholder="Enter your message here..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="encrypt()">Encrypt →</button>
+                </div>
+                
+                <div class="output-section">
+                    <div class="output-header">
+                        <label for="ciphertextOutput">Encrypted Output</label>
+                        <button class="btn-copy" onclick="copyToClipboard('ciphertextOutput', this)">Copy</button>
+                    </div>
+                    <textarea id="ciphertextOutput" readonly placeholder="Ciphertext will appear here..."></textarea>
+                </div>
+            </div>
+
+            <div class="panel decrypt">
+                <h2><span class="icon">🔓</span> Decrypt</h2>
+                
+                <label for="ciphertextInput">Ciphertext (comma/space separated integers)</label>
+                <textarea id="ciphertextInput" placeholder="Paste ciphertext integers here..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-success" onclick="decrypt()">← Decrypt</button>
+                </div>
+                
+                <div class="output-section">
+                    <div class="output-header">
+                        <label for="plaintextOutput">Decrypted Output</label>
+                        <button class="btn-copy" onclick="copyToClipboard('plaintextOutput', this)">Copy</button>
+                    </div>
+                    <textarea id="plaintextOutput" readonly placeholder="Plaintext will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="clear-section">
+            <button class="btn-clear" onclick="clearAll()">🗑️ Clear All Fields</button>
+        </div>
+
+        <footer>
+            <p>RSA: c = m<sup>e</sup> mod n (encrypt) | m = c<sup>d</sup> mod n (decrypt)</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
